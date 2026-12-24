@@ -12,6 +12,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const studentTable = document.getElementById("studentTable");
     const searchInput = document.getElementById("search");
+    const searchBtn = document.getElementById("searchBtn");
+    const searchError = document.getElementById("searchError");
 
     // Error elements
     const usnError = document.getElementById("usnError");
@@ -51,6 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (Array.isArray(savedStudents)) {
+
             students = savedStudents.filter(student =>
                 student &&
                 typeof student.usn === "string" &&
@@ -81,47 +84,57 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Save student records
     function saveStudents() {
+
         try {
             localStorage.setItem(
                 "students",
                 JSON.stringify(students)
             );
+
+            return true;
+
         } catch (error) {
             alert("Unable to save student records!");
             console.error(error);
+            return false;
         }
     }
 
     // Clear validation errors
     function clearErrors() {
-        usnError.textContent = "";
-        nameError.textContent = "";
-        ageError.textContent = "";
-        departmentError.textContent = "";
-        emailError.textContent = "";
+
+        if (usnError) usnError.textContent = "";
+        if (nameError) nameError.textContent = "";
+        if (ageError) ageError.textContent = "";
+        if (departmentError) departmentError.textContent = "";
+        if (emailError) emailError.textContent = "";
     }
 
     // Automatically uppercase USN
     usnInput.addEventListener("input", function () {
+
         this.value = this.value.toUpperCase();
-        usnError.textContent = "";
+
+        if (usnError) {
+            usnError.textContent = "";
+        }
     });
 
     // Clear errors while typing
     nameInput.addEventListener("input", () => {
-        nameError.textContent = "";
+        if (nameError) nameError.textContent = "";
     });
 
     ageInput.addEventListener("input", () => {
-        ageError.textContent = "";
+        if (ageError) ageError.textContent = "";
     });
 
     departmentInput.addEventListener("input", () => {
-        departmentError.textContent = "";
+        if (departmentError) departmentError.textContent = "";
     });
 
     emailInput.addEventListener("input", () => {
-        emailError.textContent = "";
+        if (emailError) emailError.textContent = "";
     });
 
     // Validate student details
@@ -133,20 +146,32 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // USN validation
         if (!usnPattern.test(usn)) {
-            usnError.textContent =
-                "Invalid USN! Example: 1KS25CS001";
+
+            if (usnError) {
+                usnError.textContent =
+                    "Invalid USN! Example: 1KS25CS001";
+            }
+
             isValid = false;
 
         } else if (students.some(student => student.usn === usn)) {
-            usnError.textContent =
-                "This USN already exists!";
+
+            if (usnError) {
+                usnError.textContent =
+                    "This USN already exists!";
+            }
+
             isValid = false;
         }
 
         // Name validation
         if (!namePattern.test(name)) {
-            nameError.textContent =
-                "Enter a valid name using letters only.";
+
+            if (nameError) {
+                nameError.textContent =
+                    "Enter a valid name using letters only.";
+            }
+
             isValid = false;
         }
 
@@ -159,8 +184,12 @@ document.addEventListener("DOMContentLoaded", function () {
             studentAge < 1 ||
             studentAge > 120
         ) {
-            ageError.textContent =
-                "Enter a valid age between 1 and 120.";
+
+            if (ageError) {
+                ageError.textContent =
+                    "Enter a valid age between 1 and 120.";
+            }
+
             isValid = false;
         }
 
@@ -169,15 +198,23 @@ document.addEventListener("DOMContentLoaded", function () {
             department === "" ||
             !/^[A-Za-z ]+$/.test(department)
         ) {
-            departmentError.textContent =
-                "Enter a valid department.";
+
+            if (departmentError) {
+                departmentError.textContent =
+                    "Enter a valid department.";
+            }
+
             isValid = false;
         }
 
         // Email validation
         if (!emailPattern.test(email)) {
-            emailError.textContent =
-                "Enter a valid email address.";
+
+            if (emailError) {
+                emailError.textContent =
+                    "Enter a valid email address.";
+            }
+
             isValid = false;
         }
 
@@ -186,6 +223,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Update dashboard
     function updateDashboard() {
+
         if (totalStudentsElement) {
             totalStudentsElement.textContent = students.length;
         }
@@ -225,6 +263,7 @@ document.addEventListener("DOMContentLoaded", function () {
             ].forEach(value => {
 
                 const cell = document.createElement("td");
+
                 cell.textContent = value;
 
                 row.appendChild(cell);
@@ -238,7 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
             deleteButton.className = "delete-btn";
             deleteButton.type = "button";
 
-            deleteButton.addEventListener("click", () => {
+            deleteButton.addEventListener("click", function () {
                 deleteStudent(student.usn);
             });
 
@@ -262,7 +301,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const department = departmentInput.value.trim();
         const email = emailInput.value.trim();
 
-        // Validate student details
+        // Validate details
         if (!validateStudent(usn, name, age, department, email)) {
             return;
         }
@@ -276,10 +315,14 @@ document.addEventListener("DOMContentLoaded", function () {
             email: email
         };
 
-        // Add student
         students.push(student);
 
-        saveStudents();
+        // Save before updating the display
+        if (!saveStudents()) {
+            students.pop();
+            return;
+        }
+
         displayStudents();
 
         alert("Student added successfully!");
@@ -288,6 +331,10 @@ document.addEventListener("DOMContentLoaded", function () {
         studentForm.reset();
         clearErrors();
         searchInput.value = "";
+
+        if (searchError) {
+            searchError.textContent = "";
+        }
     });
 
     // Delete student record
@@ -301,11 +348,16 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        const previousStudents = [...students];
+
         students = students.filter(student =>
             student.usn !== usn
         );
 
-        saveStudents();
+        if (!saveStudents()) {
+            students = previousStudents;
+            return;
+        }
 
         searchStudents();
 
@@ -315,19 +367,91 @@ document.addEventListener("DOMContentLoaded", function () {
     // Search student by USN or name
     function searchStudents() {
 
-        const searchValue = searchInput.value
-            .trim()
-            .toLowerCase();
+        const searchValue = searchInput.value.trim();
 
-        const filteredStudents = students.filter(student =>
-            student.usn.toLowerCase().includes(searchValue) ||
-            student.name.toLowerCase().includes(searchValue)
-        );
+        if (searchError) {
+            searchError.textContent = "";
+        }
+
+        if (searchValue === "") {
+
+            if (searchError) {
+                searchError.textContent =
+                    "Please enter a USN or student name!";
+            }
+
+            displayStudents();
+            return;
+        }
+
+        const upperValue = searchValue.toUpperCase();
+
+        let filteredStudents = [];
+
+        // Search by USN
+        if (/^1KS/i.test(searchValue) || /\d/.test(searchValue)) {
+
+            if (!usnPattern.test(upperValue)) {
+
+                if (searchError) {
+                    searchError.textContent =
+                        "Invalid USN! Example: 1KS25CS001";
+                }
+
+                displayStudents();
+                return;
+            }
+
+            filteredStudents = students.filter(student =>
+                student.usn === upperValue
+            );
+
+        } else {
+
+            // Search by name
+            filteredStudents = students.filter(student =>
+                student.name.toLowerCase().includes(
+                    searchValue.toLowerCase()
+                )
+            );
+        }
+
+        if (filteredStudents.length === 0) {
+
+            if (searchError) {
+                searchError.textContent =
+                    "Student not found! Please check your search.";
+            }
+        }
 
         displayStudents(filteredStudents);
     }
 
-    searchInput.addEventListener("input", searchStudents);
+    // Search button click
+    if (searchBtn) {
+        searchBtn.addEventListener("click", searchStudents);
+    }
+
+    // Press Enter to search
+    searchInput.addEventListener("keydown", function (event) {
+
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchStudents();
+        }
+    });
+
+    // Clear search error while typing
+    searchInput.addEventListener("input", function () {
+
+        if (searchError) {
+            searchError.textContent = "";
+        }
+
+        if (this.value.trim() === "") {
+            displayStudents();
+        }
+    });
 
     // Initial display
     displayStudents();
