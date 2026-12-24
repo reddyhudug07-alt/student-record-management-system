@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Student Record Management System</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <header>
@@ -15,6 +18,7 @@
 
     <main class="container">
 
+        <!-- Add Student Section -->
         <h2>Add Student Details</h2>
 
         <form id="studentForm" novalidate>
@@ -55,13 +59,29 @@
 
         </form>
 
+        <!-- Student Records Section -->
         <h2>Student Records</h2>
 
-        <input type="text" id="search"
-            placeholder="Search Student by USN or Name">
+        <!-- Search Student Section -->
+        <div class="search-box">
 
+            <input type="text" id="search"
+                placeholder="Search Student by USN or Name">
+
+            <button type="button" id="searchBtn">
+                Search
+            </button>
+
+        </div>
+
+        <!-- Search Error Message -->
+        <small id="searchError" class="error"></small>
+
+        <!-- Student Records Table -->
         <div class="table-container">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>USN</th>
@@ -74,16 +94,20 @@
                 </thead>
 
                 <tbody id="studentTable"></tbody>
+
             </table>
+
         </div>
 
     </main>
 
+    <!-- Footer -->
     <footer>
         <p>Student Record Management System</p>
         <p>Developed by Team of 4 Members</p>
     </footer>
 
+    <!-- JavaScript -->
     <script src="script.js"></script>
 
 </body>
