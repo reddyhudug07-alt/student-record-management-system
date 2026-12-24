@@ -1,3 +1,4 @@
+
 /* General Reset */
 * {
     margin: 0;
@@ -110,7 +111,12 @@ button:hover {
 .search-box button {
     padding: 12px 25px;
     background: #183b63;
+    color: white;
     white-space: nowrap;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
 }
 
 .search-box button:hover {
