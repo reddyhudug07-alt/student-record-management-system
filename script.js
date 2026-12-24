@@ -11,6 +11,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const emailInput = document.getElementById("email");
 
     const studentTable = document.getElementById("studentTable");
+
+    // Search elements
     const searchInput = document.getElementById("search");
     const searchBtn = document.getElementById("searchBtn");
     const searchError = document.getElementById("searchError");
@@ -37,6 +39,11 @@ document.addEventListener("DOMContentLoaded", function () {
     ) {
         console.error("Required HTML elements are missing!");
         return;
+    }
+
+    // Prevent search button from submitting the form
+    if (searchBtn) {
+        searchBtn.type = "button";
     }
 
     // Validation patterns
@@ -317,7 +324,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         students.push(student);
 
-        // Save before updating the display
+        // Save before updating display
         if (!saveStudents()) {
             students.pop();
             return;
@@ -364,10 +371,10 @@ document.addEventListener("DOMContentLoaded", function () {
         alert("Student deleted successfully!");
     }
 
-    // Search student by USN or name
+    // Search student by USN or Name
     function searchStudents() {
 
-        const searchValue = searchInput.value.trim();
+        const searchValue = searchInput.value.trim().toLowerCase();
 
         if (searchError) {
             searchError.textContent = "";
@@ -384,37 +391,11 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const upperValue = searchValue.toUpperCase();
-
-        let filteredStudents = [];
-
-        // Search by USN
-        if (/^1KS/i.test(searchValue) || /\d/.test(searchValue)) {
-
-            if (!usnPattern.test(upperValue)) {
-
-                if (searchError) {
-                    searchError.textContent =
-                        "Invalid USN! Example: 1KS25CS001";
-                }
-
-                displayStudents();
-                return;
-            }
-
-            filteredStudents = students.filter(student =>
-                student.usn === upperValue
-            );
-
-        } else {
-
-            // Search by name
-            filteredStudents = students.filter(student =>
-                student.name.toLowerCase().includes(
-                    searchValue.toLowerCase()
-                )
-            );
-        }
+        // Search by USN or student name
+        const filteredStudents = students.filter(student =>
+            student.usn.toLowerCase().includes(searchValue) ||
+            student.name.toLowerCase().includes(searchValue)
+        );
 
         if (filteredStudents.length === 0) {
 
@@ -429,7 +410,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Search button click
     if (searchBtn) {
-        searchBtn.addEventListener("click", searchStudents);
+
+        searchBtn.addEventListener("click", function (event) {
+            event.preventDefault();
+            searchStudents();
+        });
     }
 
     // Press Enter to search
