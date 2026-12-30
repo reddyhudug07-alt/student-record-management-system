@@ -1,1 +1,2 @@
- h i 
+printf"def greet()":\n
+  print('Hello')\n"
