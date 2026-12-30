@@ -1,8 +1,8 @@
 name: CI
-on:[push]
+on: [push]
 jobs:
- test:
-  runs-on: ubuntu-latest
-  steps:
-   -uses: actions/checkout@v4
-   -run: python3test_app.py
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 test_app.py
